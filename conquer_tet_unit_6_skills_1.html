@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conquer Tet - Unit 6: Skills 1 (Global Success Grade 6)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- QRCode.js for instant projector QR codes -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --tet-red: #b91c1c;
+            --tet-dark-red: #450a0a;
+            --tet-gold: #fbbf24;
+            --tet-light-gold: #fef3c7;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #2c0707;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Full-Screen Festive Tet Courtyard Background Layer */
+        #bg-image-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        /* Rich atmospheric vignette overlay so cards pop with crisp readability */
+        #bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(circle at center, rgba(69, 10, 10, 0.42) 0%, rgba(30, 4, 4, 0.78) 100%);
+            pointer-events: none;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Lantern Swing Animation */
+        @keyframes swing {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(6deg); }
+        }
+        .lantern {
+            transform-origin: top center;
+            animation: swing 3.5s ease-in-out infinite;
+        }
+        .lantern-delay {
+            animation-delay: 1.75s;
+        }
+
+        /* Falling Blossoms */
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0px);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(50vh) rotate(180deg) translateX(25px);
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(-15px);
+                opacity: 0.15;
+            }
+        }
+        .petal {
+            position: fixed;
+            top: -5%;
+            pointer-events: none;
+            z-index: 2;
+            animation: fall linear infinite;
+        }
+
+        /* Shake Animation for Wrong Answer */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Pop-in Animation */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(12px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Gold Shimmer Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+            color: #450a0a;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.65);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.65), inset 0 2px 2px rgba(255, 255, 255, 0.85);
+            filter: brightness(1.05);
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Emerald Action Button */
+        .btn-emerald {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+            color: #022c22;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+            transition: all 0.2s ease;
+        }
+        .btn-emerald:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        /* Option Card Styling */
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(255, 255, 255, 0.96);
+            color: #1f2937;
+            border: 2px solid #fde68a;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.01);
+            border-color: #f59e0b;
+            background: #fffbeb;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+        .option-correct {
+            background: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d !important;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.55) !important;
+        }
+        .option-wrong {
+            background: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #7f1d1d !important;
+        }
+        .option-dimmed {
+            opacity: 0.6;
+        }
+
+        /* Glass Card */
+        .glass-panel {
+            background: rgba(69, 10, 10, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(251, 191, 36, 0.72);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(69, 10, 10, 0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbbf24;
+            border-radius: 10px;
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Background Image & Overlay -->
+    <div id="bg-image-layer"></div>
+    <div id="bg-overlay"></div>
+    <div id="petals-container"></div>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- Decorative Hanging Lanterns -->
+    <div class="fixed top-0 left-3 sm:left-8 z-10 pointer-events-none lantern hidden sm:block">
+        <svg width="56" height="110" viewBox="0 0 60 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-auto drop-shadow-lg">
+            <line x1="30" y1="0" x2="30" y2="20" stroke="#FBBF24" stroke-width="2.5"/>
+            <rect x="20" y="18" width="20" height="6" rx="2" fill="#F59E0B"/>
+            <ellipse cx="30" cy="52" rx="24" ry="30" fill="#DC2626" stroke="#FBBF24" stroke-width="2.5"/>
+            <ellipse cx="30" cy="52" rx="14" ry="30" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.7"/>
+            <line x1="30" y1="22" x2="30" y2="82" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.7"/>
+            <rect x="20" y="80" width="20" height="6" rx="2" fill="#F59E0B"/>
+            <line x1="25" y1="86" x2="23" y2="112" stroke="#FBBF24" stroke-width="2"/>
+            <line x1="30" y1="86" x2="30" y2="116" stroke="#FBBF24" stroke-width="2"/>
+            <line x1="35" y1="86" x2="37" y2="112" stroke="#FBBF24" stroke-width="2"/>
+            <text x="30" y="57" text-anchor="middle" fill="#FDE047" font-size="13" font-weight="bold">TET</text>
+        </svg>
+    </div>
+
+    <div class="fixed top-0 right-3 sm:right-8 z-10 pointer-events-none lantern lantern-delay hidden sm:block">
+        <svg width="56" height="110" viewBox="0 0 60 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-12 h-auto drop-shadow-lg">
+            <line x1="30" y1="0" x2="30" y2="20" stroke="#FBBF24" stroke-width="2.5"/>
+            <rect x="20" y="18" width="20" height="6" rx="2" fill="#F59E0B"/>
+            <ellipse cx="30" cy="52" rx="24" ry="30" fill="#DC2626" stroke="#FBBF24" stroke-width="2.5"/>
+            <ellipse cx="30" cy="52" rx="14" ry="30" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.7"/>
+            <line x1="30" y1="22" x2="30" y2="82" stroke="#FBBF24" stroke-width="1.5" stroke-opacity="0.7"/>
+            <rect x="20" y="80" width="20" height="6" rx="2" fill="#F59E0B"/>
+            <line x1="25" y1="86" x2="23" y2="112" stroke="#FBBF24" stroke-width="2"/>
+            <line x1="30" y1="86" x2="30" y2="116" stroke="#FBBF24" stroke-width="2"/>
+            <line x1="35" y1="86" x2="37" y2="112" stroke="#FBBF24" stroke-width="2"/>
+            <text x="30" y="57" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="bold">LUCK</text>
+        </svg>
+    </div>
+
+    <!-- Top Floating Utility Bar -->
+    <div class="fixed top-3 right-3 z-40 flex items-center gap-2">
+        <!-- Connection Sync Status Pill -->
+        <div id="sync-status-pill" class="hidden sm:flex items-center gap-1.5 bg-red-950/85 backdrop-blur-md border border-amber-400/40 px-3 py-1.5 rounded-full text-xs font-bold text-amber-200 shadow-lg">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="sync-label">Live Sync Ready</span>
+        </div>
+
+        <!-- Discreet Teacher Portal Button -->
+        <button id="teacher-portal-btn" onclick="openTeacherLoginModal()" title="Teacher Control Panel"
+            class="bg-red-950/85 hover:bg-red-900 backdrop-blur-md text-amber-200 hover:text-yellow-300 px-3.5 py-2 rounded-full shadow-lg border border-amber-400/50 transition flex items-center gap-1.5 font-bold text-xs cursor-pointer">
+            <span>🎓</span>
+            <span>Teacher</span>
+        </button>
+    </div>
+
+    <!-- Bottom Right Floating Controls: Change Background & Sound -->
+    <div class="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        <!-- Upload / Change Background Image Button -->
+        <label for="bg-upload-input" title="Upload Custom Background Image"
+            class="bg-red-950/90 hover:bg-red-900 text-amber-200 hover:text-white p-3 rounded-full shadow-xl border border-amber-400/50 transition transform hover:scale-105 flex items-center gap-1.5 font-bold text-xs cursor-pointer">
+            <span>🖼️</span>
+            <span class="hidden md:inline">Change BG</span>
+        </label>
+        <input type="file" id="bg-upload-input" accept="image/*" class="hidden" onchange="handleBackgroundUpload(event)">
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle" onclick="toggleSound()" title="Toggle Sound Effects & Music"
+            class="bg-amber-400/95 hover:bg-amber-300 text-red-950 p-3 rounded-full shadow-xl border-2 border-yellow-200 transition transform hover:scale-105 flex items-center gap-1.5 font-bold text-xs sm:text-sm cursor-pointer">
+            <span id="sound-icon">🔊</span>
+            <span class="hidden sm:inline" id="sound-label">Sound: ON</span>
+        </button>
+    </div>
+
+    <!-- Custom Non-Blocking Toast / Notification Banner -->
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-amber-300 text-red-950 font-extrabold px-5 py-2.5 rounded-2xl shadow-2xl border-2 border-white text-xs sm:text-sm animate-pop text-center max-w-md">
+        Notification message
+    </div>
+
+    <!-- ==================== MODAL: TEACHER PIN LOGIN ==================== -->
+    <div id="teacher-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center animate-pop relative">
+            <button onclick="closeTeacherLoginModal()" class="absolute top-4 right-4 text-amber-200/70 hover:text-white text-xl font-bold cursor-pointer">✕</button>
+            <div class="text-4xl mb-2">🔐</div>
+            <h2 class="font-display text-2xl font-bold text-amber-300 mb-1">Teacher Access</h2>
+            <p class="text-xs text-amber-100/80 mb-5">Enter your hidden security PIN to open the classroom control dashboard.</p>
+
+            <form onsubmit="verifyTeacherPin(event)" class="space-y-4">
+                <div>
+                    <!-- type="password" keeps PIN completely masked on classroom projector -->
+                    <input type="password" id="teacher-pin-input" inputmode="numeric" maxlength="10" autocomplete="off"
+                        placeholder="••••"
+                        class="w-full text-center tracking-[0.6em] text-2xl font-extrabold px-4 py-3 rounded-2xl bg-red-950/90 border-2 border-amber-400/60 text-yellow-300 placeholder-amber-200/30 focus:outline-none focus:border-amber-300">
+                    <p id="pin-error-msg" class="hidden text-xs text-red-300 font-bold mt-2">Incorrect PIN. Please try again.</p>
+                </div>
+
+                <button type="submit" class="btn-gold w-full py-3 rounded-2xl font-display font-bold text-base cursor-pointer">
+                    UNLOCK DASHBOARD
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="relative z-20 w-full max-w-4xl mx-auto my-auto pt-10 sm:pt-4">
+
+        <!-- ==================== SCREEN 1: STUDENT JOIN & START SCREEN ==================== -->
+        <section id="start-screen" class="max-w-2xl mx-auto animate-pop glass-panel rounded-3xl p-6 sm:p-9 text-center relative overflow-hidden">
+            <div class="text-3xl sm:text-4xl mb-2 flex justify-center items-center gap-3">
+                <span>🌸</span>
+                <span>🧧</span>
+                <span>🌼</span>
+            </div>
+
+            <div class="inline-block bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-bold px-4 py-1 rounded-full mb-3 tracking-wider uppercase">
+                English Grade 6 • Global Success
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-amber-300 to-amber-500 drop-shadow-sm leading-tight mb-3">
+                CONQUER TET<br>
+                <span class="text-xl sm:text-3xl text-white">UNIT 6: SKILLS 1</span>
+            </h1>
+
+            <p class="text-amber-100/95 text-sm sm:text-base max-w-lg mx-auto mb-6 leading-relaxed">
+                Explore New Year traditions of <strong>Russ (USA)</strong>, <strong>Wu (China)</strong>, and <strong>Mai (Viet Nam)</strong> through 10 exciting festive challenges!
+            </p>
+
+            <!-- Highlights -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6 text-xs sm:text-sm">
+                <div class="bg-red-950/75 border border-amber-400/35 rounded-2xl p-3">
+                    <div class="text-xl mb-1">🎯</div>
+                    <div class="font-bold text-amber-300">10 Questions</div>
+                    <div class="text-amber-100/75 text-xs">Vocab & Reading</div>
+                </div>
+                <div class="bg-red-950/75 border border-amber-400/35 rounded-2xl p-3">
+                    <div class="text-xl mb-1">⏱️</div>
+                    <div class="font-bold text-amber-300">20 Sec / Q</div>
+                    <div class="text-amber-100/75 text-xs">Speed & Accuracy</div>
+                </div>
+                <div class="bg-red-950/75 border border-amber-400/35 rounded-2xl p-3">
+                    <div class="text-xl mb-1">🏆</div>
+                    <div class="font-bold text-amber-300">Live Ranking</div>
+                    <div class="text-amber-100/75 text-xs">Score & Time Tie-break</div>
+                </div>
+            </div>
+
+            <!-- Student Registration Form -->
+            <div class="max-w-md mx-auto mb-6 space-y-3 text-left">
+                <div>
+                    <label for="player-name" class="block text-amber-200 text-xs sm:text-sm font-bold mb-1 ml-1">
+                        Student Full Name <span class="text-yellow-400">*</span>
+                    </label>
+                    <input type="text" id="player-name" maxlength="28" placeholder="Enter your name (e.g., Nguyen Minh Anh)..."
+                        class="w-full px-4 py-3 rounded-2xl bg-red-950/90 border-2 border-amber-400/55 text-white placeholder-amber-200/40 focus:outline-none focus:border-amber-300 text-sm sm:text-base transition">
+                </div>
+                <div>
+                    <label for="player-class" class="block text-amber-200 text-xs font-bold mb-1 ml-1">
+                        Class / Group (Optional)
+                    </label>
+                    <input type="text" id="player-class" maxlength="16" placeholder="e.g., Class 6A1 - Team Dragon"
+                        class="w-full px-4 py-2.5 rounded-2xl bg-red-950/90 border-2 border-amber-400/40 text-white placeholder-amber-200/40 focus:outline-none focus:border-amber-300 text-sm transition">
+                </div>
+            </div>
+
+            <!-- Action Buttons: Live Class vs Solo Practice -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="requestToJoinLiveClass()" class="btn-gold w-full sm:w-auto px-7 py-3.5 rounded-2xl font-display font-bold text-base sm:text-lg tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📡 JOIN LIVE CLASSROOM</span>
+                </button>
+
+                <button onclick="startSoloGame()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl font-display font-bold text-sm sm:text-base bg-red-950/90 hover:bg-red-900 text-amber-200 border-2 border-amber-400/50 transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🎮 Solo Practice</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 1B: STUDENT WAITING LOBBY ==================== -->
+        <section id="student-lobby-screen" class="hidden max-w-xl mx-auto animate-pop glass-panel rounded-3xl p-7 sm:p-10 text-center">
+            <div id="lobby-status-icon" class="text-5xl sm:text-6xl mb-4 animate-bounce">⏳</div>
+
+            <div class="inline-block bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-bold px-3.5 py-1 rounded-full mb-3 uppercase tracking-wider">
+                Live Classroom Lobby
+            </div>
+
+            <h2 id="lobby-heading" class="font-display text-2xl sm:text-3xl font-bold text-yellow-300 mb-2">
+                Waiting for Teacher Approval...
+            </h2>
+
+            <p id="lobby-subtext" class="text-amber-100/90 text-sm sm:text-base mb-6 leading-relaxed">
+                Your registration request has been sent to the teacher. Please wait a moment while the teacher approves your entry!
+            </p>
+
+            <!-- Student Badge Card -->
+            <div class="bg-red-950/85 border border-amber-400/50 rounded-2xl p-4 mb-6 max-w-sm mx-auto">
+                <div class="text-xs text-amber-200/70 uppercase font-bold mb-1">Registered Participant</div>
+                <div id="lobby-student-name" class="text-xl font-extrabold text-white">Student Name</div>
+                <div id="lobby-student-class" class="text-xs text-amber-300 font-semibold mt-0.5">Class 6A</div>
+                <div class="mt-3 pt-3 border-t border-amber-400/20 flex items-center justify-center gap-2">
+                    <span id="lobby-badge-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                    <span id="lobby-badge-text" class="text-xs font-extrabold text-amber-300 uppercase">Status: Pending Approval</span>
+                </div>
+            </div>
+
+            <button onclick="leaveLiveLobby()" class="text-xs sm:text-sm text-amber-200/75 hover:text-white underline font-semibold cursor-pointer">
+                ← Cancel and return to start screen
+            </button>
+        </section>
+
+        <!-- ==================== SCREEN 2: QUIZ SCREEN ==================== -->
+        <section id="quiz-screen" class="hidden max-w-2xl mx-auto animate-pop">
+            <!-- Top HUD Bar -->
+            <div class="glass-panel rounded-2xl p-3.5 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <!-- Question Counter & Category -->
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400 text-red-950 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-xl shadow">
+                            Question <span id="q-current">1</span>/10
+                        </span>
+                        <span id="q-category" class="text-xs sm:text-sm font-bold text-amber-200 bg-red-950/90 px-2.5 py-1 rounded-xl border border-amber-400/35">
+                            Vocabulary
+                        </span>
+                    </div>
+
+                    <!-- Elapsed Time, Streak & Score -->
+                    <div class="flex items-center gap-2 sm:gap-2.5">
+                        <!-- Live Total Elapsed Stopwatch -->
+                        <div class="bg-red-950/90 border border-amber-400/40 px-2.5 py-1 rounded-xl flex items-center gap-1 text-xs font-mono font-bold text-sky-300" title="Total Elapsed Time">
+                            <span>⏱</span>
+                            <span id="elapsed-display">0.0s</span>
+                        </div>
+
+                        <div id="streak-badge" class="hidden items-center gap-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs sm:text-sm font-extrabold px-2.5 py-1 rounded-xl shadow animate-bounce">
+                            <span>🔥</span>
+                            <span id="streak-count">2</span>x
+                        </div>
+
+                        <div class="bg-red-950 border border-amber-400/50 px-3 py-1 rounded-xl flex items-center gap-1.5">
+                            <span class="text-sm">🧧</span>
+                            <span class="text-xs text-amber-200">Score:</span>
+                            <span id="score-display" class="font-extrabold text-amber-300 text-sm sm:text-base">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Countdown Timer Bar -->
+                <div class="flex items-center gap-3">
+                    <div class="flex-1 bg-red-950/90 h-3 rounded-full overflow-hidden border border-amber-400/30 p-0.5">
+                        <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-500 rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                    </div>
+                    <div id="timer-text" class="font-mono font-extrabold text-sm sm:text-base text-amber-300 w-10 text-right">
+                        20s
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question & Options Card -->
+            <div id="question-card" class="glass-panel rounded-3xl p-5 sm:p-8">
+                <div class="mb-6">
+                    <h2 id="question-text" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
+                        Question text appears here...
+                    </h2>
+                </div>
+
+                <!-- Options Grid -->
+                <div id="options-container" class="grid grid-cols-1 gap-3 sm:gap-3.5">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Feedback & Explanation Box -->
+                <div id="feedback-box" class="hidden mt-6 rounded-2xl p-4 sm:p-5 border-2 animate-pop">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl sm:text-3xl shrink-0">🎉</div>
+                        <div class="flex-1">
+                            <h3 id="feedback-title" class="font-extrabold text-base sm:text-lg mb-1">
+                                Correct! Awesome job!
+                            </h3>
+                            <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed">
+                                Explanation goes here...
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex justify-end">
+                        <button id="next-btn" onclick="nextQuestion()" class="btn-gold px-6 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                            <span id="next-btn-text">Next Question</span>
+                            <span>➔</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: STUDENT SUMMARY SCREEN ==================== -->
+        <section id="summary-screen" class="hidden max-w-2xl mx-auto animate-pop glass-panel rounded-3xl p-5 sm:p-8 text-center">
+            <div class="text-4xl sm:text-5xl mb-2" id="rank-emoji">🏆</div>
+            <p class="text-amber-200 text-xs sm:text-sm font-bold uppercase tracking-wider mb-1">
+                Congratulations <span id="summary-player-name" class="text-yellow-300">Student</span>!
+            </p>
+            <h2 id="rank-title" class="font-display text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-400 mb-4">
+                TET GRAND CHAMPION
+            </h2>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 mb-6">
+                <div class="bg-red-950/85 border border-amber-400/40 rounded-2xl p-3">
+                    <div class="text-xs text-amber-200/80 mb-1">Total Score</div>
+                    <div id="final-score" class="text-xl sm:text-2xl font-extrabold text-amber-300">0</div>
+                </div>
+                <div class="bg-red-950/85 border border-amber-400/40 rounded-2xl p-3">
+                    <div class="text-xs text-amber-200/80 mb-1">Accuracy</div>
+                    <div id="final-correct" class="text-xl sm:text-2xl font-extrabold text-emerald-400">0/10</div>
+                </div>
+                <div class="bg-red-950/85 border border-amber-400/40 rounded-2xl p-3">
+                    <div class="text-xs text-amber-200/80 mb-1">Time Taken</div>
+                    <div id="final-time" class="text-xl sm:text-2xl font-extrabold text-sky-300">0.0s</div>
+                </div>
+                <div class="bg-red-950/85 border border-amber-400/40 rounded-2xl p-3">
+                    <div class="text-xs text-amber-200/80 mb-1">Best Streak</div>
+                    <div id="final-streak" class="text-xl sm:text-2xl font-extrabold text-orange-400">0🔥</div>
+                </div>
+            </div>
+
+            <!-- Live Class Rank Banner (Visible when in Live Mode) -->
+            <div id="student-live-rank-box" class="hidden mb-6 bg-gradient-to-r from-amber-500/20 via-yellow-400/25 to-amber-500/20 border-2 border-amber-300 rounded-2xl p-4">
+                <div class="text-xs font-bold uppercase text-amber-200 mb-1">Live Classroom Standing</div>
+                <div id="student-live-rank-text" class="text-lg sm:text-xl font-extrabold text-yellow-300">
+                    Your result has been submitted to the Teacher's Leaderboard!
+                </div>
+            </div>
+
+            <!-- Detailed Review Section -->
+            <div class="text-left mb-6">
+                <h3 class="font-bold text-amber-300 text-sm sm:text-base mb-3 flex items-center gap-2">
+                    <span>📜</span>
+                    <span>Detailed Answer Review (10 Questions):</span>
+                </h3>
+                <div id="review-list" class="max-h-64 sm:max-h-72 overflow-y-auto pr-1 space-y-3">
+                    <!-- Review items injected via JS -->
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <button onclick="resetToHome()" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-2xl font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 mx-auto cursor-pointer">
+                <span>🏠 BACK TO HOME</span>
+            </button>
+        </section>
+
+        <!-- ==================== SCREEN 4: TEACHER REAL-TIME DASHBOARD ==================== -->
+        <section id="teacher-dashboard-screen" class="hidden w-full animate-pop glass-panel rounded-3xl p-4 sm:p-7">
+            <!-- Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-amber-400/30">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🎓</span>
+                        <h2 class="font-display text-xl sm:text-3xl font-bold text-yellow-300">Teacher Live Control Center</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-amber-100/80 mt-0.5">
+                        Conquer Tet • Unit 6: Skills 1 | Real-Time Classroom Management
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="toggleFirebaseConfigBox()" class="bg-red-950 hover:bg-red-900 text-amber-200 border border-amber-400/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <span>⚙️</span>
+                        <span>Online Cloud Setup</span>
+                    </button>
+                    <button onclick="resetClassroomSession()" class="bg-red-950 hover:bg-red-900 text-rose-300 border border-rose-400/40 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                        <span>🔄</span>
+                        <span>New Session</span>
+                    </button>
+                    <button onclick="exitTeacherDashboard()" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                        Exit View
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Firebase Multi-Device Cloud Setup Drawer -->
+            <div id="firebase-setup-drawer" class="hidden mb-6 bg-red-950/90 border-2 border-amber-400/50 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                        <h3 class="font-bold text-amber-300 text-sm sm:text-base">☁️ Multi-Device Real-Time Sync (Firebase Firestore)</h3>
+                        <p class="text-xs text-amber-100/80 mt-0.5">
+                            Currently running in <span id="current-engine-mode" class="font-bold text-emerald-300">Instant Local Classroom Sync</span> (works across browser tabs immediately). To let students scan the QR code from their own phones/tablets over the internet, paste your free Firebase Web App config JSON below:
+                        </p>
+                    </div>
+                    <button onclick="toggleFirebaseConfigBox()" class="text-amber-200 hover:text-white font-bold">✕</button>
+                </div>
+                <textarea id="firebase-config-textarea" rows="4" placeholder='{"apiKey": "AIza...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+                    class="w-full p-3 rounded-xl bg-black/50 border border-amber-400/40 text-xs font-mono text-emerald-200 focus:outline-none focus:border-amber-300 mb-2"></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="saveCustomFirebaseConfig()" class="btn-emerald px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                        Save & Connect Cloud
+                    </button>
+                    <button onclick="clearCustomFirebaseConfig()" class="bg-red-900 hover:bg-red-800 text-amber-200 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                        Use Local Mode
+                    </button>
+                </div>
+            </div>
+
+            <!-- Top Stats & Master Controls Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+                <!-- Left: Counters & Master Start/Celebrate Buttons -->
+                <div class="lg:col-span-2 bg-red-950/75 border border-amber-400/40 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+                        <div class="bg-red-900/70 border border-amber-400/30 rounded-2xl p-3 text-center">
+                            <div class="text-xs text-amber-200/80 font-bold">Pending Requests</div>
+                            <div id="teacher-pending-count" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-red-900/70 border border-emerald-400/35 rounded-2xl p-3 text-center">
+                            <div class="text-xs text-emerald-200/80 font-bold">Approved Students</div>
+                            <div id="teacher-approved-count" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-red-900/70 border border-sky-400/35 rounded-2xl p-3 text-center">
+                            <div class="text-xs text-sky-200/80 font-bold">Session Status</div>
+                            <div id="teacher-session-status" class="text-sm sm:text-base font-extrabold text-sky-300 mt-2 uppercase">LOBBY OPEN</div>
+                        </div>
+                    </div>
+
+                    <!-- Master Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="teacher-start-all-btn" onclick="teacherStartGameForAll()" class="btn-gold flex-1 py-3.5 px-5 rounded-2xl font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer">
+                            <span>🚀 START GAME FOR ALL</span>
+                        </button>
+
+                        <button id="teacher-celebrate-btn" onclick="teacherTriggerCelebration()" class="btn-emerald py-3.5 px-5 rounded-2xl font-display font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <span>🎉 CONGRATULATE WINNERS!</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: QR Code Generator for Student Devices -->
+                <div class="bg-red-950/75 border border-amber-400/40 rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+                    <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider mb-2">📲 Scan QR to Join Class</div>
+                    <div id="qrcode-box" class="bg-white p-2.5 rounded-xl shadow-lg mb-2 flex items-center justify-center"></div>
+                    <div class="w-full flex items-center gap-1 mt-1">
+                        <input type="text" id="qr-url-input" placeholder="Paste hosted URL for QR..."
+                            class="flex-1 px-2.5 py-1.5 rounded-lg bg-black/40 border border-amber-400/30 text-[11px] text-amber-100 focus:outline-none">
+                        <button onclick="regenerateQRCode()" class="bg-amber-400 hover:bg-amber-300 text-red-950 font-extrabold text-[11px] px-2.5 py-1.5 rounded-lg cursor-pointer">
+                            Update
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Column Workspace: Left = Approval Queue, Right = Live Leaderboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Student Registration & Approval Queue (5 cols) -->
+                <div class="lg:col-span-5 bg-red-950/75 border border-amber-400/40 rounded-2xl p-4 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-amber-400/20">
+                        <h3 class="font-bold text-amber-300 text-sm sm:text-base flex items-center gap-1.5">
+                            <span>📋</span>
+                            <span>Join Requests (<span id="queue-badge-count">0</span>)</span>
+                        </h3>
+                        <button id="approve-all-btn" onclick="teacherApproveAllStudents()" class="btn-emerald px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 cursor-pointer">
+                            <span>✔ Approve All</span>
+                        </button>
+                    </div>
+
+                    <div id="teacher-requests-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 flex-1">
+                        <div class="text-center py-8 text-amber-200/50 text-xs sm:text-sm">
+                            No students waiting in the lobby yet.<br>Ask students to enter their name and click "Join Live Classroom".
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-Time Leaderboard & Progress Table (7 cols) -->
+                <div class="lg:col-span-7 bg-red-950/75 border border-amber-400/40 rounded-2xl p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-amber-400/20">
+                        <h3 class="font-bold text-yellow-300 text-sm sm:text-base flex items-center gap-1.5">
+                            <span>🏆</span>
+                            <span>Live Leaderboard (Score & Fastest Time)</span>
+                        </h3>
+                        <span class="text-[11px] text-amber-200/75 font-semibold">
+                            Tie-breaker: Faster completion ranks higher
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="border-b border-amber-400/30 text-amber-300/90 text-[11px] uppercase">
+                                    <th class="py-2 px-2">Rank</th>
+                                    <th class="py-2 px-2">Student</th>
+                                    <th class="py-2 px-2 text-center">Progress</th>
+                                    <th class="py-2 px-2 text-right">Score</th>
+                                    <th class="py-2 px-2 text-right">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-leaderboard-body" class="divide-y divide-amber-400/15">
+                                <tr>
+                                    <td colspan="5" class="text-center py-8 text-amber-200/50 text-xs sm:text-sm">
+                                        Approved students will appear here with live scores and completion times.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Firebase Compat SDKs for optional instant multi-device cloud classroom -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION & DEFAULT BACKGROUND (UPLOADED TET COURTYARD ARTWORK)
+        // =========================================================================
+        // Teacher Secret PIN (Default: 6868 - masked with password dots on projector)
+        const TEACHER_SECRET_PIN = "6868";
+
+        // Uploaded Tet Courtyard Image filename + rich festive fallback SVG data URI
+        const UPLOADED_BG_FILENAME = "Gemini_Generated_Image_1b5a8af18a1c90d3.png";
+        const FALLBACK_FESTIVE_BG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+                <defs>
+                    <radialGradient id="sky" cx="50%" cy="30%" r="75%">
+                        <stop offset="0%" stop-color="#3b1d5e"/>
+                        <stop offset="55%" stop-color="#28113b"/>
+                        <stop offset="100%" stop-color="#14071f"/>
+                    </radialGradient>
+                    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="1600" height="900" fill="url(#sky)"/>
+                <circle cx="420" cy="210" r="180" fill="url(#glow)"/>
+                <circle cx="1150" cy="190" r="210" fill="url(#glow)"/>
+                <path d="M0 680 Q800 620 1600 680 L1600 900 L0 900 Z" fill="#3a1919"/>
+                <rect x="240" y="420" width="460" height="260" fill="#5c1d1d" stroke="#fbbf24" stroke-width="3"/>
+                <polygon points="200,420 470,300 740,420" fill="#991b1b" stroke="#fbbf24" stroke-width="4"/>
+                <rect x="920" y="440" width="440" height="240" fill="#5c1d1d" stroke="#fbbf24" stroke-width="3"/>
+                <polygon points="880,440 1140,320 1400,440" fill="#991b1b" stroke="#fbbf24" stroke-width="4"/>
+                <circle cx="150" cy="180" r="90" fill="#fde047" opacity="0.25"/>
+                <circle cx="1450" cy="220" r="110" fill="#fde047" opacity="0.25"/>
+            </svg>
+        `);
+
+        // Optional Firebase Configuration (Teachers can also paste this in the UI!)
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        // =========================================================================
+        // 2. 100% ENGLISH QUIZ DATA (UNIT 6: SKILLS 1 - GLOBAL SUCCESS GRADE 6)
+        // =========================================================================
+        const quizData = [
+            {
+                id: 1,
+                category: "Vocabulary",
+                question: 'What does the phrase "strike midnight" mean?',
+                options: [
+                    "Go to bed early",
+                    "Reach 12 o'clock at night",
+                    "Clean the house in the morning",
+                    "Buy new clothes"
+                ],
+                correctIndex: 1,
+                explanation: '"Strike midnight" means the clock reaches exactly 12 o\'clock at night (New Year\'s Eve).'
+            },
+            {
+                id: 2,
+                category: "Vocabulary",
+                question: "Receiving ________ in red envelopes is a popular Tet tradition for children in Viet Nam and China.",
+                options: [
+                    "lucky money",
+                    "special food",
+                    "old things",
+                    "fireworks"
+                ],
+                correctIndex: 0,
+                explanation: '"Lucky money" (li xi) is money given to children inside red envelopes for good luck.'
+            },
+            {
+                id: 3,
+                category: "Reading - Russ (USA)",
+                question: "Where does Russ go with his parents on New Year's Eve?",
+                options: [
+                    "To his grandparents' house",
+                    "To a pagoda",
+                    "To Times Square",
+                    "To a flower market"
+                ],
+                correctIndex: 2,
+                explanation: "In the reading passage, Russ goes to Times Square with his parents to welcome the New Year."
+            },
+            {
+                id: 4,
+                category: "Reading - Russ (USA)",
+                question: "What do people in the USA do when the clock strikes midnight?",
+                options: [
+                    "They eat Banh Chung.",
+                    "They cheer and sing.",
+                    "They go to sleep.",
+                    "They clean their houses."
+                ],
+                correctIndex: 1,
+                explanation: 'When the clock strikes midnight in Times Square, people cheer and sing together ("They cheer and sing").'
+            },
+            {
+                id: 5,
+                category: "Reading - Wu (China)",
+                question: "Which country is Wu from?",
+                options: [
+                    "Viet Nam",
+                    "The USA",
+                    "Japan",
+                    "China"
+                ],
+                correctIndex: 3,
+                explanation: "Wu is from China and shares his family's Spring Festival / Lunar New Year traditions."
+            },
+            {
+                id: 6,
+                category: "Reading - Wu (China)",
+                question: "What does Wu say children shouldn't do at Tet?",
+                options: [
+                    "Dress beautifully",
+                    "Get lucky money",
+                    "Break things",
+                    "Visit relatives"
+                ],
+                correctIndex: 2,
+                explanation: 'Wu mentions that children shouldn\'t "break things" during Tet because it brings bad luck.'
+            },
+            {
+                id: 7,
+                category: "Reading - Mai (Viet Nam)",
+                question: "Who cooks special food like Banh Chung in Mai's family?",
+                options: [
+                    "Her grandparents",
+                    "Her mother",
+                    "Her father",
+                    "Mai and her brother"
+                ],
+                correctIndex: 1,
+                explanation: "In Mai's family, her mother cooks special traditional Tet food such as Banh Chung."
+            },
+            {
+                id: 8,
+                category: "Reading - Comprehension",
+                question: "Who talks about making a wish in the reading text?",
+                options: [
+                    "Russ",
+                    "Wu",
+                    "Mai",
+                    "Both Wu and Mai"
+                ],
+                correctIndex: 2,
+                explanation: 'Mai talks about making a wish for the New Year ("I\'ll make a wish").'
+            },
+            {
+                id: 9,
+                category: "Grammar & Speaking",
+                question: "At Tet, children ________ visit their grandparents and wish them good health.",
+                options: [
+                    "shouldn't",
+                    "should",
+                    "don't",
+                    "can't"
+                ],
+                correctIndex: 1,
+                explanation: 'We use "should" to give advice about good things to do at Tet, like visiting grandparents.'
+            },
+            {
+                id: 10,
+                category: "Speaking - Tet Etiquette",
+                question: "Which of the following is something you shouldn't do during Tet?",
+                options: [
+                    "Help parents clean the house",
+                    "Wear nice clothes",
+                    "Fight or say bad words",
+                    "Smile a lot"
+                ],
+                correctIndex: 2,
+                explanation: 'During Tet, people shouldn\'t fight or say bad words so the new year stays peaceful and lucky.'
+            }
+        ];
+
+        // =========================================================================
+        // 3. BACKGROUND INITIALIZATION & DYNAMIC UPLOAD
+        // =========================================================================
+        function initBackground() {
+            const bgLayer = document.getElementById('bg-image-layer');
+            const savedCustomBg = localStorage.getItem('conquer_tet_custom_bg');
+
+            if (savedCustomBg) {
+                bgLayer.style.backgroundImage = `url('${savedCustomBg}')`;
+                return;
+            }
+
+            // Test loading the uploaded image file; fallback gracefully if offline/missing
+            const testImg = new Image();
+            testImg.onload = function() {
+                bgLayer.style.backgroundImage = `url('${UPLOADED_BG_FILENAME}')`;
+            };
+            testImg.onerror = function() {
+                bgLayer.style.backgroundImage = `url("${FALLBACK_FESTIVE_BG}")`;
+            };
+            testImg.src = UPLOADED_BG_FILENAME;
+        }
+
+        function handleBackgroundUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('bg-image-layer').style.backgroundImage = `url('${dataUrl}')`;
+                try {
+                    localStorage.setItem('conquer_tet_custom_bg', dataUrl);
+                } catch (err) {
+                    console.warn("Image too large for localStorage persistence, applied for current session.");
+                }
+                showToast("🖼️ Background image updated!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // 4. REAL-TIME CLASSROOM SYNC ENGINE (FIREBASE FIRESTORE + LOCAL FALLBACK)
+        // =========================================================================
+        const STORAGE_KEY_ROOM = "conquer_tet_live_room_v1";
+        const broadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('conquer_tet_channel') : null;
+
+        let db = null;
+        let useFirestore = false;
+        let firestoreUnsubscribe = null;
+
+        // Shared Room State Structure
+        let roomState = {
+            status: "lobby", // "lobby" | "started" | "celebrating"
+            startTime: null,
+            celebrationId: 0,
+            students: {} // { studentId: { id, name, className, status: 'pending'|'approved'|'playing'|'finished', currentQ, score, correctCount, maxStreak, completionTime, joinedAt } }
+        };
+
+        // Current Client Role & Identity
+        let isTeacherAuthenticated = false;
+        let isLiveMode = false;
+        let myStudentId = sessionStorage.getItem('conquer_tet_student_id') || ('stu_' + Math.random().toString(36).substring(2, 10));
+        sessionStorage.setItem('conquer_tet_student_id', myStudentId);
+        let lastCelebrationSeen = 0;
+
+        function initSyncEngine() {
+            // Check if teacher saved custom Firebase config in localStorage
+            let activeConfig = DEFAULT_FIREBASE_CONFIG;
+            try {
+                const savedCfg = localStorage.getItem('conquer_tet_firebase_cfg');
+                if (savedCfg) {
+                    activeConfig = JSON.parse(savedCfg);
+                    document.getElementById('firebase-config-textarea').value = savedCfg;
+                }
+            } catch (e) {}
+
+            if (activeConfig && activeConfig.apiKey && activeConfig.projectId && window.firebase) {
+                try {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(activeConfig);
+                    }
+                    db = firebase.firestore();
+                    useFirestore = true;
+                    document.getElementById('sync-label').textContent = "Cloud Live Sync";
+                    document.getElementById('current-engine-mode').textContent = "Firebase Cloud Multi-Device Sync";
+                    listenToFirestoreRoom();
+                    return;
+                } catch (err) {
+                    console.error("Firebase init failed, falling back to Local Sync:", err);
+                }
+            }
+
+            // Fallback: Instant Local Cross-Tab Real-Time Engine
+            useFirestore = false;
+            document.getElementById('sync-label').textContent = "Local Live Sync";
+            document.getElementById('current-engine-mode').textContent = "Instant Local Classroom Sync (Same Browser/Device)";
+            loadLocalRoomState();
+
+            if (broadcastChannel) {
+                broadcastChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === 'ROOM_UPDATE') {
+                        roomState = event.data.payload;
+                        onRoomStateUpdated();
+                    }
+                };
+            }
+            window.addEventListener('storage', (e) => {
+                if (e.key === STORAGE_KEY_ROOM && e.newValue) {
+                    roomState = JSON.parse(e.newValue);
+                    onRoomStateUpdated();
+                }
+            });
+        }
+
+        function loadLocalRoomState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ROOM);
+                if (raw) {
+                    roomState = JSON.parse(raw);
+                } else {
+                    saveLocalRoomState();
+                }
+            } catch (e) {}
+            onRoomStateUpdated();
+        }
+
+        function saveLocalRoomState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ROOM, JSON.stringify(roomState));
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'ROOM_UPDATE', payload: roomState });
+                }
+            } catch (e) {}
+        }
+
+        function listenToFirestoreRoom() {
+            if (!db) return;
+            const roomRef = db.collection('conquer_tet_rooms').doc('active_class');
+            firestoreUnsubscribe = roomRef.onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                    roomState = docSnap.data();
+                    if (!roomState.students) roomState.students = {};
+                    onRoomStateUpdated();
+                } else {
+                    roomRef.set(roomState);
+                }
+            }, (err) => {
+                console.warn("Firestore listener error:", err);
+            });
+        }
+
+        async function updateRoomState(mutatorFn) {
+            mutatorFn(roomState);
+            if (useFirestore && db) {
+                try {
+                    await db.collection('conquer_tet_rooms').doc('active_class').set(roomState, { merge: true });
+                } catch (e) {
+                    console.error("Firestore write error:", e);
+                }
+            } else {
+                saveLocalRoomState();
+                onRoomStateUpdated();
+            }
+        }
+
+        async function updateSingleStudent(studentId, studentDataOrNull) {
+            if (studentDataOrNull === null) {
+                delete roomState.students[studentId];
+            } else {
+                roomState.students[studentId] = studentDataOrNull;
+            }
+
+            if (useFirestore && db) {
+                try {
+                    const roomRef = db.collection('conquer_tet_rooms').doc('active_class');
+                    if (studentDataOrNull === null) {
+                        await roomRef.update({
+                            [`students.${studentId}`]: firebase.firestore.FieldValue.delete()
+                        });
+                    } else {
+                        await roomRef.set({
+                            students: { [studentId]: studentDataOrNull }
+                        }, { merge: true });
+                    }
+                } catch (e) {
+                    console.error("Firestore student update error:", e);
+                }
+            } else {
+                saveLocalRoomState();
+                onRoomStateUpdated();
+            }
+        }
+
+        // =========================================================================
+        // 5. REACTIVE ROOM STATE HANDLER (UPDATES STUDENT & TEACHER VIEWS)
+        // =========================================================================
+        function onRoomStateUpdated() {
+            // Update Teacher Dashboard if open
+            if (isTeacherAuthenticated) {
+                renderTeacherDashboard();
+            }
+
+            // Trigger Fireworks & Celebration Music if teacher pressed "Congratulate Winners!"
+            if (roomState.celebrationId && roomState.celebrationId > lastCelebrationSeen) {
+                lastCelebrationSeen = roomState.celebrationId;
+                playSound('victory');
+                launchFireworks(7);
+                showToast("🎉 CONGRATULATIONS TO ALL TET CHAMPIONS! 🎆");
+            }
+
+            // Handle Live Student Flow
+            if (!isLiveMode) return;
+
+            const me = roomState.students ? roomState.students[myStudentId] : null;
+            if (!me) {
+                // Teacher rejected or reset session while student was in lobby
+                if (!document.getElementById('student-lobby-screen').classList.contains('hidden')) {
+                    isLiveMode = false;
+                    showScreen('start-screen');
+                    showToast("Your session ended or was declined by the teacher.");
+                }
+                return;
+            }
+
+            // Update Lobby UI if student is waiting
+            if (me.status === 'pending') {
+                document.getElementById('lobby-status-icon').textContent = "⏳";
+                document.getElementById('lobby-heading').textContent = "Waiting for Teacher Approval...";
+                document.getElementById('lobby-subtext').textContent = "Your registration request has been sent. Please wait for the teacher to confirm!";
+                document.getElementById('lobby-badge-dot').className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping";
+                document.getElementById('lobby-badge-text').textContent = "Status: Pending Approval";
+            } else if (me.status === 'approved' && roomState.status === 'lobby') {
+                document.getElementById('lobby-status-icon').textContent = "✅";
+                document.getElementById('lobby-heading').textContent = "Approved! Get Ready!";
+                document.getElementById('lobby-subtext').textContent = "The teacher has approved you! The quiz will launch automatically as soon as the teacher clicks START.";
+                document.getElementById('lobby-badge-dot').className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+                document.getElementById('lobby-badge-text').textContent = "Status: Approved • Waiting to Start";
+            }
+
+            // Synchronized Start Trigger!
+            if ((me.status === 'approved' || me.status === 'playing') && roomState.status === 'started') {
+                const quizHidden = document.getElementById('quiz-screen').classList.contains('hidden');
+                const summaryHidden = document.getElementById('summary-screen').classList.contains('hidden');
+                if (quizHidden && summaryHidden) {
+                    launchSynchronizedQuiz(roomState.startTime || Date.now());
+                }
+            }
+        }
+
+        // =========================================================================
+        // 6. STUDENT LOBBY & SYNCHRONIZED GAMEPLAY LOGIC
+        // =========================================================================
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let timerInterval = null;
+        let elapsedInterval = null;
+        let gameStartTimestamp = 0;
+        let finalElapsedSeconds = 0;
+        let timeLeft = 20;
+        let isAnswered = false;
+        let playerName = "Student";
+        let playerClass = "";
+        let userHistory = [];
+        let soundEnabled = true;
+
+        function showScreen(screenId) {
+            const screens = [
+                'start-screen',
+                'student-lobby-screen',
+                'quiz-screen',
+                'summary-screen',
+                'teacher-dashboard-screen'
+            ];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        function requestToJoinLiveClass() {
+            initAudio();
+            playSound('click');
+
+            const nameVal = document.getElementById('player-name').value.trim();
+            if (!nameVal) {
+                showToast("⚠️ Please enter your full name before joining!");
+                document.getElementById('player-name').focus();
+                return;
+            }
+
+            playerName = nameVal;
+            playerClass = document.getElementById('player-class').value.trim() || "Grade 6";
+            isLiveMode = true;
+
+            document.getElementById('lobby-student-name').textContent = playerName;
+            document.getElementById('lobby-student-class').textContent = playerClass;
+
+            showScreen('student-lobby-screen');
+
+            const studentRecord = {
+                id: myStudentId,
+                name: playerName,
+                className: playerClass,
+                status: 'pending',
+                currentQ: 0,
+                score: 0,
+                correctCount: 0,
+                maxStreak: 0,
+                completionTime: null,
+                joinedAt: Date.now()
+            };
+
+            updateSingleStudent(myStudentId, studentRecord);
+        }
+
+        function leaveLiveLobby() {
+            playSound('click');
+            isLiveMode = false;
+            updateSingleStudent(myStudentId, null);
+            showScreen('start-screen');
+        }
+
+        function startSoloGame() {
+            initAudio();
+            playSound('click');
+
+            const nameVal = document.getElementById('player-name').value.trim();
+            playerName = nameVal || "Tet Explorer";
+            playerClass = document.getElementById('player-class').value.trim();
+            isLiveMode = false;
+
+            launchSynchronizedQuiz(Date.now());
+        }
+
+        function launchSynchronizedQuiz(syncStartTime) {
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            correctCount = 0;
+            userHistory = [];
+            gameStartTimestamp = syncStartTime || Date.now();
+
+            if (isLiveMode) {
+                const me = roomState.students[myStudentId];
+                if (me) {
+                    me.status = 'playing';
+                    me.currentQ = 1;
+                    me.score = 0;
+                    updateSingleStudent(myStudentId, me);
+                }
+            }
+
+            startElapsedStopwatch();
+            updateHUD();
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function startElapsedStopwatch() {
+            clearInterval(elapsedInterval);
+            const elapsedEl = document.getElementById('elapsed-display');
+            elapsedInterval = setInterval(() => {
+                const diff = Math.max(0, (Date.now() - gameStartTimestamp) / 1000);
+                elapsedEl.textContent = diff.toFixed(1) + 's';
+            }, 100);
+        }
+
+        function updateHUD() {
+            document.getElementById('q-current').textContent = currentQuestionIndex + 1;
+            document.getElementById('score-display').textContent = score;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = streak;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+        }
+
+        function loadQuestion() {
+            isAnswered = false;
+            clearInterval(timerInterval);
+
+            const q = quizData[currentQuestionIndex];
+            updateHUD();
+
+            document.getElementById('q-category').textContent = q.category;
+            document.getElementById('question-text').textContent = q.question;
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+            const questionCard = document.getElementById('question-card');
+            questionCard.classList.remove('animate-shake');
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-3.5 shadow-md cursor-pointer';
+                btn.onclick = () => selectAnswer(idx);
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-red-100 text-red-800 border border-red-300 font-extrabold flex items-center justify-center shrink-0 text-sm sm:text-base">
+                        ${letters[idx]}
+                    </span>
+                    <span class="flex-1">${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            timeLeft = 20;
+            const timerBar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer-text');
+
+            timerBar.style.transition = 'none';
+            timerBar.style.width = '100%';
+            timerText.textContent = `${timeLeft}s`;
+            timerText.classList.remove('text-red-400', 'animate-pulse');
+
+            void timerBar.offsetWidth;
+            timerBar.style.transition = 'width 1s linear';
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = `${timeLeft}s`;
+                timerBar.style.width = `${(timeLeft / 20) * 100}%`;
+
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    timerText.classList.add('text-red-400', 'animate-pulse');
+                    playSound('tick');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function handleTimeout() {
+            if (isAnswered) return;
+            isAnswered = true;
+            streak = 0;
+            updateHUD();
+            playSound('wrong');
+
+            const q = quizData[currentQuestionIndex];
+            const buttons = document.getElementById('options-container').children;
+
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                if (i === q.correctIndex) buttons[i].classList.add('option-correct');
+                else buttons[i].classList.add('option-dimmed');
+            }
+
+            document.getElementById('question-card').classList.add('animate-shake');
+
+            userHistory.push({
+                question: q.question,
+                category: q.category,
+                userAnswer: "Time's Up (No Answer)",
+                correctAnswer: `${['A', 'B', 'C', 'D'][q.correctIndex]}. ${q.options[q.correctIndex]}`,
+                isCorrect: false,
+                explanation: q.explanation
+            });
+
+            syncLiveProgress();
+            showFeedback(false, "⏰ Time's Up!", q.explanation);
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const q = quizData[currentQuestionIndex];
+            const isCorrect = (selectedIndex === q.correctIndex);
+            const buttons = document.getElementById('options-container').children;
+            const letters = ['A', 'B', 'C', 'D'];
+
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                if (i === q.correctIndex) {
+                    buttons[i].classList.add('option-correct');
+                } else if (i === selectedIndex && !isCorrect) {
+                    buttons[i].classList.add('option-wrong');
+                } else {
+                    buttons[i].classList.add('option-dimmed');
+                }
+            }
+
+            if (isCorrect) {
+                correctCount++;
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+
+                const timeBonus = timeLeft * 2;
+                const streakBonus = (streak > 1) ? (streak - 1) * 20 : 0;
+                const earned = 100 + timeBonus + streakBonus;
+                score += earned;
+
+                playSound('correct');
+                launchFireworks(2);
+                showFeedback(true, `🎉 Spot On! (+${earned} pts)`, q.explanation);
+            } else {
+                streak = 0;
+                playSound('wrong');
+                document.getElementById('question-card').classList.add('animate-shake');
+                showFeedback(false, "❌ Not quite right!", q.explanation);
+            }
+
+            updateHUD();
+
+            userHistory.push({
+                question: q.question,
+                category: q.category,
+                userAnswer: `${letters[selectedIndex]}. ${q.options[selectedIndex]}`,
+                correctAnswer: `${letters[q.correctIndex]}. ${q.options[q.correctIndex]}`,
+                isCorrect: isCorrect,
+                explanation: q.explanation
+            });
+
+            syncLiveProgress();
+        }
+
+        function syncLiveProgress() {
+            if (!isLiveMode) return;
+            const me = roomState.students[myStudentId];
+            if (!me) return;
+            me.currentQ = currentQuestionIndex + 1;
+            me.score = score;
+            me.correctCount = correctCount;
+            me.maxStreak = maxStreak;
+            updateSingleStudent(myStudentId, me);
+        }
+
+        function showFeedback(isCorrect, titleText, explanationText) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const exp = document.getElementById('feedback-explanation');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            box.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-400', 'bg-red-900/90', 'border-red-400');
+
+            if (isCorrect) {
+                box.classList.add('bg-emerald-950/90', 'border-emerald-400');
+                icon.textContent = '🧧';
+                title.className = 'font-extrabold text-base sm:text-lg mb-1 text-emerald-300';
+            } else {
+                box.classList.add('bg-red-900/90', 'border-red-400');
+                icon.textContent = '🏮';
+                title.className = 'font-extrabold text-base sm:text-lg mb-1 text-red-200';
+            }
+
+            title.textContent = titleText;
+            exp.innerHTML = `<span class="font-bold text-amber-300">Explanation:</span> <span class="text-white/95">${explanationText}</span>`;
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtnText.textContent = "Finish & View Results";
+            } else {
+                nextBtnText.textContent = "Next Question";
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuizAndShowSummary();
+            }
+        }
+
+        function getTetRank(correct) {
+            if (correct === 10) return { emoji: "👑", title: "TET GRAND CHAMPION" };
+            if (correct >= 8) return { emoji: "🧧", title: "FORTUNE MASTER" };
+            if (correct >= 6) return { emoji: "🌸", title: "SPRING SCHOLAR" };
+            return { emoji: "🌱", title: "LUCKY SPROUT" };
+        }
+
+        function finishQuizAndShowSummary() {
+            clearInterval(timerInterval);
+            clearInterval(elapsedInterval);
+
+            finalElapsedSeconds = Number(((Date.now() - gameStartTimestamp) / 1000).toFixed(1));
+
+            if (isLiveMode) {
+                const me = roomState.students[myStudentId];
+                if (me) {
+                    me.status = 'finished';
+                    me.currentQ = 10;
+                    me.score = score;
+                    me.correctCount = correctCount;
+                    me.maxStreak = maxStreak;
+                    me.completionTime = finalElapsedSeconds;
+                    updateSingleStudent(myStudentId, me);
+                }
+                document.getElementById('student-live-rank-box').classList.remove('hidden');
+            } else {
+                document.getElementById('student-live-rank-box').classList.add('hidden');
+            }
+
+            showScreen('summary-screen');
+            playSound('victory');
+            launchFireworks(5);
+
+            const rank = getTetRank(correctCount);
+            document.getElementById('rank-emoji').textContent = rank.emoji;
+            document.getElementById('rank-title').textContent = rank.title;
+            document.getElementById('summary-player-name').textContent = playerName;
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctCount}/10`;
+            document.getElementById('final-time').textContent = `${finalElapsedSeconds.toFixed(1)}s`;
+            document.getElementById('final-streak').textContent = `${maxStreak}🔥`;
+
+            // Render Detailed Answer Review
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userHistory.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `p-3.5 rounded-2xl border ${item.isCorrect ? 'bg-emerald-950/65 border-emerald-500/50' : 'bg-red-950/65 border-red-400/50'}`;
+
+                div.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <span class="font-bold text-xs sm:text-sm text-amber-300">Q${index + 1} • ${item.category}</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg ${item.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-200'}">
+                            ${item.isCorrect ? '✔ Correct' : '✘ Incorrect'}
+                        </span>
+                    </div>
+                    <p class="font-bold text-white text-xs sm:text-sm mb-2">${item.question}</p>
+                    <div class="text-xs space-y-1">
+                        <p class="${item.isCorrect ? 'text-emerald-300' : 'text-red-200'}">
+                            • Your Answer: <span class="font-bold">${item.userAnswer}</span>
+                        </p>
+                        ${!item.isCorrect ? `<p class="text-emerald-300">• Correct Answer: <span class="font-bold">${item.correctAnswer}</span></p>` : ''}
+                        <p class="text-amber-100/85 pt-1 border-t border-white/10 mt-1">
+                            💡 ${item.explanation}
+                        </p>
+                    </div>
+                `;
+                reviewList.appendChild(div);
+            });
+        }
+
+        function resetToHome() {
+            playSound('click');
+            clearInterval(timerInterval);
+            clearInterval(elapsedInterval);
+            isLiveMode = false;
+            showScreen('start-screen');
+        }
+
+        // =========================================================================
+        // 7. TEACHER DASHBOARD, HIDDEN PIN, QR GENERATOR & LEADERBOARD
+        // =========================================================================
+        let qrInstance = null;
+
+        function openTeacherLoginModal() {
+            initAudio();
+            playSound('click');
+            if (isTeacherAuthenticated) {
+                openTeacherDashboard();
+                return;
+            }
+            const modal = document.getElementById('teacher-pin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const input = document.getElementById('teacher-pin-input');
+            input.value = '';
+            document.getElementById('pin-error-msg').classList.add('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeTeacherLoginModal() {
+            const modal = document.getElementById('teacher-pin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyTeacherPin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('teacher-pin-input').value.trim();
+            if (entered === TEACHER_SECRET_PIN) {
+                isTeacherAuthenticated = true;
+                closeTeacherLoginModal();
+                playSound('correct');
+                openTeacherDashboard();
+            } else {
+                playSound('wrong');
+                document.getElementById('pin-error-msg').classList.remove('hidden');
+                document.getElementById('teacher-pin-input').value = '';
+            }
+        }
+
+        function openTeacherDashboard() {
+            showScreen('teacher-dashboard-screen');
+            initQRCodeGenerator();
+            renderTeacherDashboard();
+        }
+
+        function exitTeacherDashboard() {
+            playSound('click');
+            showScreen('start-screen');
+        }
+
+        function initQRCodeGenerator() {
+            const urlInput = document.getElementById('qr-url-input');
+            if (!urlInput.value) {
+                urlInput.value = window.location.href;
+            }
+            regenerateQRCode();
+        }
+
+        function regenerateQRCode() {
+            const box = document.getElementById('qrcode-box');
+            const url = document.getElementById('qr-url-input').value.trim() || window.location.href;
+            box.innerHTML = '';
+            try {
+                qrInstance = new QRCode(box, {
+                    text: url,
+                    width: 112,
+                    height: 112,
+                    colorDark: "#450a0a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                box.innerHTML = `<span class="text-xs text-red-900 font-bold p-2">QR Ready when hosted online</span>`;
+            }
+        }
+
+        function toggleFirebaseConfigBox() {
+            const drawer = document.getElementById('firebase-setup-drawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function saveCustomFirebaseConfig() {
+            const raw = document.getElementById('firebase-config-textarea').value.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    showToast("⚠️ Invalid Firebase config: missing apiKey or projectId.");
+                    return;
+                }
+                localStorage.setItem('conquer_tet_firebase_cfg', JSON.stringify(parsed));
+                showToast("☁️ Firebase Config saved! Reloading connection...");
+                setTimeout(() => location.reload(), 900);
+            } catch (e) {
+                showToast("⚠️ Please paste valid JSON format.");
+            }
+        }
+
+        function clearCustomFirebaseConfig() {
+            localStorage.removeItem('conquer_tet_firebase_cfg');
+            showToast("Switched back to Instant Local Sync. Reloading...");
+            setTimeout(() => location.reload(), 800);
+        }
+
+        function renderTeacherDashboard() {
+            const studentsArr = Object.values(roomState.students || {});
+            const pendingStudents = studentsArr.filter(s => s.status === 'pending').sort((a, b) => a.joinedAt - b.joinedAt);
+            const activeStudents = studentsArr.filter(s => s.status !== 'pending');
+
+            // Update Counts & Status Badge
+            document.getElementById('teacher-pending-count').textContent = pendingStudents.length;
+            document.getElementById('teacher-approved-count').textContent = activeStudents.length;
+            document.getElementById('queue-badge-count').textContent = pendingStudents.length;
+
+            const statusEl = document.getElementById('teacher-session-status');
+            if (roomState.status === 'lobby') {
+                statusEl.textContent = "LOBBY OPEN";
+                statusEl.className = "text-sm sm:text-base font-extrabold text-amber-300 mt-2 uppercase";
+            } else {
+                statusEl.textContent = "GAME LIVE!";
+                statusEl.className = "text-sm sm:text-base font-extrabold text-emerald-400 mt-2 uppercase animate-pulse";
+            }
+
+            // Render Pending Approval Queue
+            const reqList = document.getElementById('teacher-requests-list');
+            if (pendingStudents.length === 0) {
+                reqList.innerHTML = `
+                    <div class="text-center py-8 text-amber-200/50 text-xs sm:text-sm">
+                        No pending requests right now.<br>Students who click "Join Live Classroom" appear here instantly.
+                    </div>
+                `;
+            } else {
+                reqList.innerHTML = '';
+                pendingStudents.forEach(stu => {
+                    const card = document.createElement('div');
+                    card.className = "bg-red-900/75 border border-amber-400/40 rounded-xl p-3 flex items-center justify-between gap-2 animate-pop";
+                    card.innerHTML = `
+                        <div class="min-w-0">
+                            <div class="font-extrabold text-white text-sm truncate">${escapeHtml(stu.name)}</div>
+                            <div class="text-xs text-amber-200/80 truncate">${escapeHtml(stu.className || 'Grade 6')}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="teacherApproveStudent('${stu.id}')" class="bg-emerald-500 hover:bg-emerald-400 text-red-950 font-extrabold text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                ✔ Approve
+                            </button>
+                            <button onclick="teacherRejectStudent('${stu.id}')" class="bg-red-950 hover:bg-red-800 text-rose-300 border border-rose-400/40 font-bold text-xs px-2 py-1.5 rounded-lg cursor-pointer" title="Decline">
+                                ✕
+                            </button>
+                        </div>
+                    `;
+                    reqList.appendChild(card);
+                });
+            }
+
+            // Sort Active Students for Leaderboard:
+            // Rule 1: Highest Score first (descending)
+            // Rule 2: Tie-breaker -> Fastest Completion Time first (ascending)
+            const sortedLeaderboard = [...activeStudents].sort((a, b) => {
+                if (b.score !== a.score) {
+                    return b.score - a.score;
+                }
+                const timeA = (typeof a.completionTime === 'number') ? a.completionTime : 999999;
+                const timeB = (typeof b.completionTime === 'number') ? b.completionTime : 999999;
+                if (timeA !== timeB) {
+                    return timeA - timeB;
+                }
+                return (a.joinedAt || 0) - (b.joinedAt || 0);
+            });
+
+            const tbody = document.getElementById('teacher-leaderboard-body');
+            if (sortedLeaderboard.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-amber-200/50 text-xs sm:text-sm">
+                            Approve students from the left panel to add them to the live game!
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = '';
+                sortedLeaderboard.forEach((stu, idx) => {
+                    const rankNum = idx + 1;
+                    let rankBadge = `<span class="font-extrabold text-amber-200">#${rankNum}</span>`;
+                    if (rankNum === 1) rankBadge = `<span class="text-lg" title="1st Place">🥇</span>`;
+                    else if (rankNum === 2) rankBadge = `<span class="text-lg" title="2nd Place">🥈</span>`;
+                    else if (rankNum === 3) rankBadge = `<span class="text-lg" title="3rd Place">🥉</span>`;
+
+                    let progressBadge = `<span class="text-amber-300 font-bold">Ready</span>`;
+                    if (stu.status === 'playing') {
+                        progressBadge = `<span class="bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-md font-bold">Q${stu.currentQ || 1}/10</span>`;
+                    } else if (stu.status === 'finished') {
+                        progressBadge = `<span class="bg-emerald-500/25 text-emerald-300 px-2 py-0.5 rounded-md font-extrabold">Done (${stu.correctCount}/10)</span>`;
+                    }
+
+                    const timeText = (typeof stu.completionTime === 'number')
+                        ? `<span class="font-mono font-extrabold text-sky-300">${stu.completionTime.toFixed(1)}s</span>`
+                        : `<span class="text-amber-200/40">--</span>`;
+
+                    const tr = document.createElement('tr');
+                    tr.className = rankNum === 1 && stu.score > 0 ? "bg-amber-400/15" : "hover:bg-white/5";
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-2">${rankBadge}</td>
+                        <td class="py-2.5 px-2">
+                            <div class="font-extrabold text-white">${escapeHtml(stu.name)}</div>
+                            <div class="text-[11px] text-amber-200/70">${escapeHtml(stu.className || '')}</div>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">${progressBadge}</td>
+                        <td class="py-2.5 px-2 text-right font-extrabold text-amber-300 text-sm sm:text-base">${stu.score}</td>
+                        <td class="py-2.5 px-2 text-right">${timeText}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function teacherApproveStudent(studentId) {
+            playSound('click');
+            const stu = roomState.students[studentId];
+            if (!stu) return;
+            stu.status = (roomState.status === 'started') ? 'playing' : 'approved';
+            updateSingleStudent(studentId, stu);
+            showToast(`✅ Approved ${stu.name}!`);
+        }
+
+        function teacherRejectStudent(studentId) {
+            playSound('click');
+            updateSingleStudent(studentId, null);
+        }
+
+        function teacherApproveAllStudents() {
+            const students = roomState.students || {};
+            let count = 0;
+            updateRoomState((state) => {
+                Object.values(state.students).forEach(stu => {
+                    if (stu.status === 'pending') {
+                        stu.status = (state.status === 'started') ? 'playing' : 'approved';
+                        count++;
+                    }
+                });
+            });
+            if (count > 0) {
+                playSound('correct');
+                showToast(`✅ Approved all ${count} waiting students!`);
+            } else {
+                showToast("No pending students to approve.");
+            }
+        }
+
+        function teacherStartGameForAll() {
+            const students = Object.values(roomState.students || {});
+            const approvedCount = students.filter(s => s.status !== 'pending').length;
+            if (approvedCount === 0) {
+                showToast("⚠️ Please approve at least 1 student before starting!");
+                return;
+            }
+
+            playSound('victory');
+            const now = Date.now();
+            updateRoomState((state) => {
+                state.status = 'started';
+                state.startTime = now;
+                Object.values(state.students).forEach(stu => {
+                    if (stu.status === 'approved') {
+                        stu.status = 'playing';
+                        stu.currentQ = 1;
+                    }
+                });
+            });
+            showToast("🚀 Game started simultaneously for all approved students!");
+        }
+
+        function teacherTriggerCelebration() {
+            initAudio();
+            playUpbeatCelebrationMusic();
+            launchFireworks(8);
+            updateRoomState((state) => {
+                state.celebrationId = (state.celebrationId || 0) + 1;
+            });
+            showToast("🎉 Fireworks & Victory Fanfare launched for the whole class!");
+        }
+
+        function resetClassroomSession() {
+            playSound('click');
+            updateRoomState((state) => {
+                state.status = 'lobby';
+                state.startTime = null;
+                state.students = {};
+            });
+            showToast("🔄 Classroom session reset! Ready for a new group.");
+        }
+
+        // =========================================================================
+        // 8. WEB AUDIO API FESTIVE SOUND & UPBEAT CELEBRATION MUSIC ENGINE
+        // =========================================================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(540, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                        gain.gain.setValueAtTime(0.22, now + i * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 0.35);
+                    });
+                } else if (type === 'wrong') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(185, now);
+                    osc.frequency.linearRampToValueAtTime(120, now + 0.3);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.32);
+                } else if (type === 'tick') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                } else if (type === 'victory') {
+                    playUpbeatCelebrationMusic();
+                }
+            } catch (e) {
+                console.warn("Audio error:", e);
+            }
+        }
+
+        // Lively Lunar New Year Pentatonic Celebration Melody
+        function playUpbeatCelebrationMusic() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                // Joyful pentatonic Tet celebration riff (C5 D5 E5 G5 A5 C6)
+                const melody = [
+                    { f: 523.25, t: 0.00, d: 0.14 }, // C5
+                    { f: 659.25, t: 0.15, d: 0.14 }, // E5
+                    { f: 783.99, t: 0.30, d: 0.14 }, // G5
+                    { f: 1046.50, t: 0.45, d: 0.28 }, // C6
+                    { f: 880.00, t: 0.75, d: 0.14 }, // A5
+                    { f: 1046.50, t: 0.90, d: 0.32 }, // C6
+                    { f: 783.99, t: 1.25, d: 0.14 }, // G5
+                    { f: 880.00, t: 1.40, d: 0.14 }, // A5
+                    { f: 1046.50, t: 1.55, d: 0.14 }, // C6
+                    { f: 1174.66, t: 1.70, d: 0.18 }, // D6
+                    { f: 1318.51, t: 1.90, d: 0.55 }  // E6
+                ];
+
+                melody.forEach(n => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, now + n.t);
+                    gain.gain.setValueAtTime(0.26, now + n.t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + n.t);
+                    osc.stop(now + n.t + n.d);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Sound: ON';
+                playSound('click');
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Sound: OFF';
+            }
+        }
+
+        // =========================================================================
+        // 9. VISUAL EFFECTS: PETALS, FIREWORKS & TOAST NOTIFICATIONS
+        // =========================================================================
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            const blossoms = ['🌸', '🌼', '✨'];
+            for (let i = 0; i < 16; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.textContent = blossoms[i % blossoms.length];
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.fontSize = (Math.random() * 12 + 12) + 'px';
+                petal.style.animationDuration = (Math.random() * 7 + 7) + 's';
+                petal.style.animationDelay = (Math.random() * 8) + 's';
+                container.appendChild(petal);
+            }
+        }
+
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchFireworks(burstCount = 3) {
+            const colors = ['#fde047', '#fbbf24', '#f87171', '#4ade80', '#38bdf8', '#f472b6', '#ffffff'];
+            for (let b = 0; b < burstCount; b++) {
+                setTimeout(() => {
+                    const cx = Math.random() * (canvas.width * 0.65) + canvas.width * 0.18;
+                    const cy = Math.random() * (canvas.height * 0.42) + canvas.height * 0.12;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
+                    for (let i = 0; i < 50; i++) {
+                        const angle = (Math.PI * 2 * i) / 50 + (Math.random() * 0.2);
+                        const speed = Math.random() * 5.5 + 2.2;
+                        particles.push({
+                            x: cx,
+                            y: cy,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            alpha: 1,
+                            color: Math.random() > 0.3 ? color : '#fde047',
+                            size: Math.random() * 3.2 + 1.5
+                        });
+                    }
+                }, b * 240);
+            }
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.08;
+                p.vx *= 0.98;
+                p.alpha -= 0.016;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            requestAnimationFrame(animateFireworks);
+        }
+        animateFireworks();
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            banner.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3400);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // =========================================================================
+        // 10. INITIALIZE ON WINDOW LOAD
+        // =========================================================================
+        window.onload = function() {
+            initBackground();
+            createPetals();
+            initSyncEngine();
+        };
+    </script>
+</body>
+</html>
